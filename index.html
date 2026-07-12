@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compressed Air Selection Tool — CATE Aftermarket</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+
+    <!-- ===== شاشة القفل ===== -->
+<!-- ===== شاشة القفل ===== -->
+<div id="lockScreen">
+    <div class="box">
+        <!-- إضافة لوجو CATE هنا -->
+        <img src="Only CATE.png" alt="CATE Logo" class="lock-logo">
+        <h2>Restricted Access</h2>
+        <p style="color: var(--text-dim); font-size: 14px;">Please enter the password to unlock the tool</p>
+        <div class="password-wrapper">
+            <input type="password" id="passwordInput" placeholder="••••••••" autofocus>
+            <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility()">
+                <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+            </button>
+        </div>        <button onclick="verifyPassword()">Unlock Tool</button>
+        <div id="lockError" class="error"></div>
+    </div>
+</div>
+
+    <!-- ===== المحتوى الأصلي ===== -->
+    <div id="appContent">
+        <div class="wrap">
+
+            <header>
+                <!-- إضافة الشعارات هنا -->
+                <div class="header-logos">
+                    <img src="Only CATE.png" alt="CATE" class="cate-logo">
+                    <img src="Atlas-Copco.png" alt="Atlas Copco" class="atlas-logo">
+                </div>
+                
+                <div class="eyebrow">CATE · Atlas Copco Aftermarket Engineering</div>
+                <h1>Compressed Air <span>Selection Tool</span></h1>
+                <p class="sub">Built from Atlas Copco's Compressed Air Solutions catalog — find the right compressor, dryer, filter, or receiver for your requirement, or look up full technical data for any model.</p>
+
+                <div class="maintabs">
+                    <button class="maintab active" data-main="compressors">Compressors</button>
+                    <button class="maintab" data-main="dryers">Dryers</button>
+                    <button class="maintab" data-main="filters">Filters</button>
+                    <button class="maintab" data-main="receivers">Receivers &amp; Tanks</button>
+                    <button class="maintab" data-main="packages">System Package<span id="packageCountBadge" style="display:none; margin-left:6px; background:var(--bg); color:var(--primary); border-radius:10px; padding:1px 7px; font-size:11px;">0</span></button>
+                </div>
+            </header>
+            <div class="units-bar">
+                <span class="units-label">Display units</span>
+                <div class="unit-group"><span class="unit-name">Flow</span>
+                    <div class="seg seg-sm" id="unitFad"><button class="active" data-val="ls">l/s</button><button data-val="m3min">m³/min</button><button data-val="m3h">m³/h</button><button data-val="cfm">cfm</button></div>
+                </div>
+                <div class="unit-group"><span class="unit-name">Pressure</span>
+                    <div class="seg seg-sm" id="unitPressure"><button class="active" data-val="bar">bar</button><button data-val="psi">psi</button></div>
+                </div>
+                <div class="unit-group"><span class="unit-name">Power</span>
+                    <div class="seg seg-sm" id="unitPower"><button class="active" data-val="kw">kW</button><button data-val="hp">hp</button></div>
+                </div>
+                <div class="unit-group"><span class="unit-name">Weight</span>
+                    <div class="seg seg-sm" id="unitWeight"><button class="active" data-val="kg">kg</button><button data-val="lb">lb</button></div>
+                </div>
+            </div>
+
+            <!-- ================= COMPRESSORS ================= -->
+            <div id="main-compressors" class="maincontent active">
+                <div class="subtabs">
+                    <button class="tab active" data-view="finder">Find by demand<small>FIND</small></button>
+                    <button class="tab" data-view="lookup">Lookup by model<small>LOOKUP</small></button>
+                </div>
+
+                <section id="view-finder" class="view active">
+                    <div class="grid-2">
+                        <div class="panel">
+                            <p class="panel-title">Requirement</p>
+
+                            <div class="field">
+                                <label>Search using</label>
+                                <div class="seg" id="segMode">
+                                    <button class="active" data-val="fad">Flow (FAD)</button>
+                                    <button data-val="power">Power (kW)</button>
+                                </div>
+                            </div>
+
+                            <div class="field" id="fadField">
+                                <label>Required flow (FAD) — <span id="fadUnitTag" class="unit-tag">l/s</span></label>
+                                <input type="number" id="inFad" value="150" min="1" step="1">
+                            </div>
+                            <div class="field" id="kwField" style="display:none;">
+                                <label>Required power — <span id="kwInputUnitTag" class="unit-tag">kW</span></label>
+                                <input type="number" id="inKw" value="30" min="1" step="0.5">
+                            </div>
+
+                            <div class="field">
+                                <label>Operating pressure — <span id="pressureUnitTag" class="unit-tag">bar</span></label>
+                                <input type="number" id="inPressure" value="7.5" min="3" max="16" step="0.1">
+                                <input type="range" id="inPressureRange" min="3" max="16" step="0.1" value="7.5">
+                                <div class="gauge-wrap" id="gaugeWrap"></div>
+                            </div>
+
+                            <div class="field">
+                                <label>Drive type</label>
+                                <div class="seg" id="segType">
+                                    <button class="active" data-val="all">All</button>
+                                    <button data-val="fixed">Fixed speed</button>
+                                    <button data-val="vsd">VSD</button>
+                                </div>
+                            </div>
+
+                            <div class="field">
+                                <label>Oil system</label>
+                                <div class="seg" id="segFamily">
+                                    <button class="active" data-val="all">All</button>
+                                    <button data-val="oil-injected">Oil-injected</button>
+                                    <button data-val="oil-free">Oil-free</button>
+                                </div>
+                            </div>
+
+                            <div class="field" style="margin-bottom:8px;">
+                                <label class="check-row"><input type="checkbox" id="chkWeight"> Max weight — <span id="weightUnitTag" class="unit-tag">kg</span></label>
+                                <input type="number" id="inMaxWeight" value="1000" style="margin-top:8px; display:none;">
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="panel">
+                                <div class="results-head">
+                                    <p class="panel-title" style="margin:0;">Best matches</p>
+                                    <span class="results-count" id="resultsCount"></span>
+                                </div>
+                                <div id="resultsList"></div>
+                            </div>
+
+                            <div class="panel formula-panel">
+                                <p class="panel-title">Quick estimate from general equations (no catalog lookup)</p>
+                                <div class="formula-grid">
+                                    <div class="formula-box">
+                                        <div class="flabel" id="estBox1Label">Estimated required power (<span id="estKwUnitTag">kW</span>)</div>
+                                        <div class="fval" id="estKw">—</div>
+                                    </div>
+                                    <div class="formula-box">
+                                        <div class="flabel">Estimated unit weight (<span id="estWeightUnitTag">kg</span>)</div>
+                                        <div class="fval" id="estWeight">—</div>
+                                    </div>
+                                </div>
+                                <p class="formula-note" id="formulaNote">
+                                    kW = −9.07 + 0.1725×FAD(l/s) + 0.356×P(bar) + 0.022×FAD×P &nbsp;·&nbsp; R²=0.994<br>
+                                    Weight(kg) = 31.3 × kW^0.923 &nbsp;·&nbsp; R²=0.96 — a general statistical estimate for quick comparison only, not a substitute for actual catalog figures.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="view-lookup" class="view">
+                    <div class="lookup-top">
+                        <div class="field"><label>Select model</label><select id="modelSelect"></select></div>
+                    </div>
+                    <div id="lookupContent"></div>
+                </section>
+            </div>
+
+            <!-- ================= DRYERS ================= -->
+            <div id="main-dryers" class="maincontent">
+                <div class="grid-2">
+                    <div class="panel">
+                        <p class="panel-title">Requirement</p>
+                        <div class="field">
+                            <label>Compressor flow (FAD) — <span id="dryerFadUnitTag" class="unit-tag">l/s</span></label>
+                            <input type="number" id="dryerInFad" value="200" min="1" step="1">
+                        </div>
+                        <div class="field">
+                            <label>Operating pressure — <span id="dryerPressureUnitTag" class="unit-tag">bar</span></label>
+                            <input type="number" id="dryerInPressure" value="7.5" min="1" max="20" step="0.5">
+                        </div>
+                        <div class="field">
+                            <label>Dryer technology</label>
+                            <div class="seg" id="segDryerType">
+                                <button class="active" data-val="all">All</button>
+                                <button data-val="refrigerant">Refrigerant</button>
+                                <button data-val="desiccant_heatless">Desiccant (heatless)</button>
+                                <button data-val="desiccant_blower">Desiccant (blower purge)</button>
+                            </div>
+                        </div>
+
+                        <p class="panel-title" style="margin-top:20px;">Operating conditions (correction factors)</p>
+                        <div class="field">
+                            <label>Compressor discharge / inlet-to-dryer air temp (°C) — K1</label>
+                            <input type="number" id="dryerInletTemp" value="35" min="20" max="60" step="1">
+                        </div>
+                        <div class="field">
+                            <label>Ambient temperature (°C) — K2</label>
+                            <input type="number" id="dryerAmbientTemp" value="25" min="10" max="55" step="1">
+                        </div>
+                        <div class="field">
+                            <label>Required pressure dew point (°C) — K4</label>
+                            <input type="number" id="dryerDewPoint" value="3" min="-40" max="10" step="1">
+                        </div>
+                        <div class="field">
+                            <label>Safety margin</label>
+                            <div class="seg" id="segDryerMargin">
+                                <button data-val="0">0%</button>
+                                <button class="active" data-val="20">+20%</button>
+                                <button data-val="30">+30%</button>
+                            </div>
+                        </div>
+
+                        <div class="info-box"><b>Tip:</b> refrigerant dryers give a +3°C pressure dew point and suit general compressed air. Desiccant dryers give sub-zero dew points (down to −40°C) for outdoor lines, pneumatic instruments, or freezing-risk applications.</div>
+                    </div>
+
+                    <div>
+                        <div class="panel">
+                            <p class="panel-title">Sizing calculation</p>
+                            <div id="dryerFactorBreakdown"></div>
+                        </div>
+                        <div class="panel" style="margin-top:16px;">
+                            <div class="results-head">
+                                <p class="panel-title" style="margin:0;">Best matches (corrected for actual conditions)</p>
+                                <span class="results-count" id="dryerResultsCount"></span>
+                            </div>
+                            <div id="dryerResultsList"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lookup-top">
+                    <div class="field"><label>Or look up a specific dryer model</label><select id="dryerModelSelect"></select></div>
+                </div>
+                <div id="dryerLookupContent"></div>
+            </div>
+
+            <!-- ================= FILTERS ================= -->
+            <div id="main-filters" class="maincontent">
+                <div class="grid-2">
+                    <div class="panel">
+                        <p class="panel-title">Requirement</p>
+                        <div class="field">
+                            <label>Filter series</label>
+                            <div class="seg" id="segFilterSeries"></div>
+                        </div>
+                        <div class="field">
+                            <label>Required flow — <span id="filterFadUnitTag" class="unit-tag">l/s</span></label>
+                            <input type="number" id="filterInFad" value="200" min="1" step="1">
+                        </div>
+                        <div class="field">
+                            <label>Inlet pressure (bar(a))</label>
+                            <input type="number" id="filterInPressure" value="7" min="1" max="350" step="0.5">
+                        </div>
+                        <div class="field" id="filterTempField" style="display:none;">
+                            <label>Inlet air temperature (°C) — for QDT / high-temp</label>
+                            <input type="number" id="filterInTemp" value="20" min="10" max="60" step="1">
+                        </div>
+                        <div class="field" id="filterVacuumField" style="display:none;">
+                            <label>Operating vacuum (bar(a)) — for MV</label>
+                            <input type="number" id="filterInVacuum" value="0.5" min="0.1" max="1" step="0.1">
+                        </div>
+                        <div class="info-box" id="filterInfoBox">
+                            <b>Filter series guide:</b>
+                            <div class="filter-legend" id="filterLegend"></div>
+                            <p style="margin-top:8px; font-size:11px;">Capacity is corrected for actual inlet pressure and temperature using Atlas Copco correction factors — a filter's nameplate capacity applies at reference conditions (7 bar(a), 25°C).</p>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="panel">
+                            <div class="results-head">
+                                <p class="panel-title" style="margin:0;">Best matches (corrected)</p>
+                                <span class="results-count" id="filterResultsCount"></span>
+                            </div>
+                            <div id="filterResultsList"></div>
+                        </div>
+                        <div class="panel" style="margin-top:16px;">
+                            <p class="panel-title">Correction factors applied</p>
+                            <div id="filterCorrectionTable"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lookup-top" style="margin-top:22px;">
+                    <div class="field"><label>Look up a specific filter by series &amp; size</label>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                            <select id="filterSeriesLookup" style="flex:1; min-width:140px;"></select>
+                            <select id="filterSizeLookup" style="flex:2; min-width:180px;"></select>
+                        </div>
+                    </div>
+                </div>
+                <div id="filterLookupContent"></div>
+            </div>
+
+            <!-- ================= RECEIVERS & TANKS ================= -->
+            <div id="main-receivers" class="maincontent">
+                <div class="grid-2">
+                    <div class="panel">
+                        <p class="panel-title">Sizing calculator</p>
+                        <div class="field">
+                            <label>Compressor flow (FAD) — <span id="tankFadUnitTag" class="unit-tag">l/s</span></label>
+                            <input type="number" id="tankInFad" value="150" min="1" step="1">
+                        </div>
+                        <div class="field">
+                            <label>Compressor control</label>
+                            <div class="seg" id="segTankControl">
+                                <button class="active" data-val="fixed">Fixed-speed (load/unload)</button>
+                                <button data-val="vsd">VSD</button>
+                            </div>
+                        </div>
+                        <div class="info-box"><b>Note:</b> this is a general industry rule-of-thumb sizing guide, not an Atlas Copco catalog figure. For critical or highly cyclical applications, confirm final receiver sizing with Atlas Copco's sizing software or a qualified engineer.</div>
+                    </div>
+                    <div>
+                        <div class="panel">
+                            <p class="panel-title">Recommended receiver volume</p>
+                            <div class="formula-grid">
+                                <div class="formula-box">
+                                    <div class="flabel">Minimum recommended</div>
+                                    <div class="fval" id="tankMin">—</div>
+                                </div>
+                                <div class="formula-box">
+                                    <div class="flabel">Comfortable / recommended</div>
+                                    <div class="fval" id="tankRec">—</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="panel" style="margin-top:16px;">
+                            <p class="panel-title">Standard receiver sizes referenced in the catalog</p>
+                            <table>
+                                <thead><tr><th>Volume</th><th>Typical use</th></tr></thead>
+                                <tbody>
+                                    <tr><td>90 L</td><td>Small piston / GX packages (2–7 kW)</td></tr>
+                                    <tr><td>200 L</td><td>GX / small GA packages</td></tr>
+                                    <tr><td>250 L</td><td>GA 5–30 tank-mounted, MED plant vessels</td></tr>
+                                    <tr><td>270 L</td><td>GX 7-11 EL, AC series</td></tr>
+                                    <tr><td>500 L</td><td>GA 11–30 full-feature, GA VSD+ packages</td></tr>
+                                    <tr><td>900+ L</td><td>Custom / large industrial systems — contact Atlas Copco</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= SYSTEM PACKAGE ================= -->
+            <div id="main-packages" class="maincontent">
+                <div class="panel" id="builderPanel" style="margin-top:20px; display:none;">
+                    <p class="panel-title">Build a package — compressor → dryer → filters → receiver</p>
+                    <div id="builderCompressorSummary"></div>
+
+                    <div id="builderDryerStep" style="margin-top:16px;">
+                        <p class="panel-title" style="margin-bottom:10px;">Step 1 — choose a matching dryer</p>
+                        <div id="builderDryerList"></div>
+                    </div>
+
+                    <div id="builderFilterStep" style="margin-top:16px; display:none;">
+                        <p class="panel-title" style="margin-bottom:10px;">Step 2 — choose filters</p>
+                        <p style="font-size:11.5px; color:var(--text-dimmer); margin-bottom:10px;">Select the filter series and size that matches your flow. You can add multiple filters in series.</p>
+                        <div id="builderFilterList"></div>
+                        <div id="builderFilterSelectionSummary" style="margin-top:10px;"></div>
+                    </div>
+
+                    <div id="builderTankStep" style="margin-top:16px; display:none;">
+                        <p class="panel-title" style="margin-bottom:10px;">Step 3 — choose a receiver size (optional)</p>
+                        <div id="builderTankList"></div>
+                    </div>
+
+                    <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
+                        <button id="btnConfirmPackage" class="pkg-btn" style="display:none;">✓ Add this package</button>
+                        <button id="btnCancelBuilder" class="pkg-btn danger">Cancel</button>
+                    </div>
+                </div>
+
+                <div class="panel" style="margin-top:20px;">
+                    <p class="panel-title">Saved system packages</p>
+                    <p style="font-size:12.5px; color:var(--text-dim); margin:0 0 14px;">
+                        Add a compressor from the <b style="color:var(--text)">Compressors → Find by demand</b> tab (each result card has a "+ Add to package" button), then pick the dryer, filters, and receiver you want. Packages are saved in this browser automatically — use the buttons below to export or clear them.
+                    </p>
+                    <div style="display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap;">
+                        <button id="btnDownloadPackages" class="pkg-btn">⬇ Download as CSV (Excel)</button>
+                        <button id="btnClearPackages" class="pkg-btn danger">🗑 Clear all</button>
+                    </div>
+                    <div id="packagesList"></div>
+                </div>
+            </div>
+
+            <footer>
+                <b>© Copyright 2026 </b>www.cate-eg.com. All Rights Reserved | created by Osama Zain Elabdein<br>
+            </footer>
+
+        </div> <!-- end .wrap -->
+    </div> <!-- end #appContent -->
+
+    <script src="script.js"></script>
+</body>
+</html>
